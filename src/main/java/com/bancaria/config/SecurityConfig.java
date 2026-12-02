@@ -79,6 +79,8 @@ public class SecurityConfig {
                         "/transferencias")
                 .hasAnyRole("USER", "ADMIN")
 
+                .antMatchers("/batch/**").hasRole("ADMIN")
+
                 .anyRequest()
                 .denyAll()
 

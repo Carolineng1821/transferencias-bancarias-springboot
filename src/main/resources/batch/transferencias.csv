@@ -1,0 +1,4 @@
+cuentaOrigenId,cuentaDestinoId,importe,claveIdempotencia,descripcion
+1,2,100.00,BATCH-001,Pago de servicios
+1,2,50.00,BATCH-002,Pago de internet
+2,1,25.00,BATCH-003,Transferencia personal
