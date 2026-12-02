@@ -1,5 +1,9 @@
 package com.bancaria.exception;
 
+import com.bancaria.integration.exception.ConectorTimeoutException;
+import com.bancaria.integration.exception.IntegracionBancariaException;
+import com.bancaria.integration.exception.OperacionBancariaRechazadaException;
+import com.bancaria.integration.exception.RespuestaBancariaInvalidaException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -60,6 +64,48 @@ public class GlobalExceptionHandler {
             SolicitudInvalidaException ex) {
         return crearError(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
+
+
+    @ExceptionHandler(OperacionBancariaRechazadaException.class)
+    public ResponseEntity<Map<String, Object>> manejarOperacionRechazada(
+            OperacionBancariaRechazadaException ex) {
+
+        return crearError(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                ex.getMessage()
+        );
+    }
+
+    @ExceptionHandler(ConectorTimeoutException.class)
+    public ResponseEntity<Map<String, Object>> manejarTimeout(
+            ConectorTimeoutException ex) {
+
+        return crearError(
+                HttpStatus.GATEWAY_TIMEOUT,
+                "Tiempo de espera agotado"
+        );
+    }
+
+    @ExceptionHandler(RespuestaBancariaInvalidaException.class)
+    public ResponseEntity<Map<String, Object>> manejarRespuestaInvalida(
+            RespuestaBancariaInvalidaException ex) {
+
+        return crearError(
+                HttpStatus.BAD_GATEWAY,
+                "Respuesta bancaria invalida"
+        );
+    }
+
+    @ExceptionHandler(IntegracionBancariaException.class)
+    public ResponseEntity<Map<String, Object>> manejarErrorIntegracion(
+            IntegracionBancariaException ex) {
+
+        return crearError(
+                HttpStatus.BAD_GATEWAY,
+                "Error de comunicacion bancaria"
+        );
+    }
+
 
     private ResponseEntity<Map<String, Object>> crearError(
             HttpStatus estado, String mensaje

@@ -3,6 +3,9 @@ package com.bancaria.service;
 
 import com.bancaria.dto.TransferenciaRequest;
 import com.bancaria.entity.Cuenta;
+import com.bancaria.integration.ConectorBancario;
+import com.bancaria.integration.dto.ValidacionBancariaRequest;
+import com.bancaria.integration.dto.ValidacionBancariaResponse;
 import com.bancaria.repository.CuentaRepository;
 import com.bancaria.repository.TransferenciaRepository;
 
@@ -31,6 +34,9 @@ class TransferenciaServiceTest {
     @Mock
     private TransferenciaRepository transferenciaRepository;
 
+    @Mock
+    private ConectorBancario conectorBancario;
+
     @InjectMocks
     private TransferenciaService transferenciaService;
 
@@ -41,13 +47,14 @@ class TransferenciaServiceTest {
     @BeforeEach
     void prepararDatos() {
 
-
         origen = new Cuenta();
         ReflectionTestUtils.setField(origen, "id", 1L);
+        origen.setNumeroCuenta("1000000001");
         origen.setSaldo(new BigDecimal("1000.00"));
 
         destino = new Cuenta();
         ReflectionTestUtils.setField(destino, "id", 2L);
+        destino.setNumeroCuenta("1000000002");
         destino.setSaldo(new BigDecimal("500.00"));
 
 
@@ -72,6 +79,16 @@ class TransferenciaServiceTest {
         when(cuentaRepository.buscarPorIdConBloqueo(2L))
                 .thenReturn(Optional.of(destino));
 
+        when(conectorBancario.validar(
+                any(ValidacionBancariaRequest.class)))
+                .thenReturn(
+                        new ValidacionBancariaResponse(
+                                true,
+                                "00",
+                                "Operacion autorizada",
+                                request.getClaveIdempotencia()
+                        ));
+
         when(transferenciaRepository.saveAndFlush(any()))
                 .thenThrow(new RuntimeException("Error simulado de BD"));
 
@@ -86,5 +103,8 @@ class TransferenciaServiceTest {
         verify(cuentaRepository).save(destino);
 
         verify(transferenciaRepository).saveAndFlush(any());
+
+        verify(conectorBancario)
+                .validar(any(ValidacionBancariaRequest.class));
     }
 }

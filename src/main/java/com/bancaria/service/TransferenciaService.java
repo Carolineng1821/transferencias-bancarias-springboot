@@ -8,6 +8,11 @@ import com.bancaria.entity.Transferencia;
 import com.bancaria.exception.RecursoNoEncontradoException;
 import com.bancaria.exception.SaldoInsuficienteException;
 import com.bancaria.exception.SolicitudInvalidaException;
+import com.bancaria.integration.ConectorBancario;
+import com.bancaria.integration.dto.ValidacionBancariaRequest;
+import com.bancaria.integration.dto.ValidacionBancariaResponse;
+import com.bancaria.integration.exception.OperacionBancariaRechazadaException;
+import com.bancaria.integration.exception.RespuestaBancariaInvalidaException;
 import com.bancaria.repository.CuentaRepository;
 import com.bancaria.repository.TransferenciaRepository;
 import org.springframework.stereotype.Service;
@@ -24,12 +29,15 @@ public class TransferenciaService {
 
     private final CuentaRepository cuentaRepository;
     private final TransferenciaRepository transferenciaRepository;
+    private final ConectorBancario conectorBancario;
 
     public TransferenciaService(
             CuentaRepository cuentaRepository,
-            TransferenciaRepository transferenciaRepository) {
+            TransferenciaRepository transferenciaRepository,
+            ConectorBancario conectorBancario) {
         this.cuentaRepository = cuentaRepository;
         this.transferenciaRepository = transferenciaRepository;
+        this.conectorBancario = conectorBancario;
     }
 
     @Transactional
@@ -101,7 +109,37 @@ public class TransferenciaService {
                     "La cuenta de origen no tiene saldo suficiente"
             );
         }
-            origen.setSaldo(origen.getSaldo().subtract(importe));
+
+
+        ValidacionBancariaRequest solicitudBancaria =
+                new ValidacionBancariaRequest(
+                        origen.getNumeroCuenta(),
+                        destino.getNumeroCuenta(),
+                        importe,
+                        request.getClaveIdempotencia()
+                );
+
+        ValidacionBancariaResponse respuestaBancaria =
+                conectorBancario.validar(solicitudBancaria);
+
+        if (respuestaBancaria == null
+                || !request.getClaveIdempotencia().equals(
+                respuestaBancaria.getReferencia())
+                || respuestaBancaria.getCodigo() == null
+                || respuestaBancaria.getMensaje() == null) {
+
+            throw new RespuestaBancariaInvalidaException(
+                    "La respuesta del conector no es valida"
+            );
+        }
+
+        if (!respuestaBancaria.isAutorizada()) {
+            throw new OperacionBancariaRechazadaException(
+                    respuestaBancaria.getMensaje()
+            );
+        }
+
+        origen.setSaldo(origen.getSaldo().subtract(importe));
             destino.setSaldo(destino.getSaldo().add(importe));
 
             cuentaRepository.save(origen);
