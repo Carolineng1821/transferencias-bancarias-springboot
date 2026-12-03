@@ -1,5 +1,6 @@
 package com.bancaria.batch.integration;
 
+import com.bancaria.batch.dto.TransferenciaCsv;
 import com.bancaria.integration.ConectorBancario;
 import com.bancaria.integration.dto.ValidacionBancariaRequest;
 import com.bancaria.integration.dto.ValidacionBancariaResponse;
@@ -16,6 +17,7 @@ import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.item.file.FlatFileItemReader;
 import org.springframework.batch.test.JobLauncherTestUtils;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.batch.test.context.SpringBatchTest;
@@ -23,11 +25,14 @@ import org.springframework.batch.test.context.SpringBatchTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,6 +59,9 @@ class TransferenciaBatchIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private FlatFileItemReader<TransferenciaCsv> transferenciaCsvReader;
 
     @MockBean
     private ConectorBancario conectorBancario;
@@ -423,5 +431,81 @@ class TransferenciaBatchIntegrationTest {
                 transferenciaRepository.count());
 
         verificarSaldos();
+    }
+
+    @Test
+    void debeOmitirErroresDeLecturaYValidacion() throws Exception {
+
+        String csv =
+                "cuentaOrigenId,cuentaDestinoId,importe,claveIdempotencia,descripcion\n"
+                        + "1,2,NO_NUMERO,BATCH-ERROR-LECTURA,Error lectura\n"
+                        + "1,2,-10.00,BATCH-ERROR-VALIDACION,Error validacion\n"
+                        + "1,2,100.00,BATCH-VALIDO,Transferencia valida\n";
+
+        transferenciaCsvReader.setResource(
+                new ByteArrayResource(
+                        csv.getBytes(StandardCharsets.UTF_8)
+                )
+        );
+
+        try {
+
+            JobExecution ejecucion = jobLauncherTestUtils.launchJob(
+                    parametros("LOTE-ERRORES-CSV")
+            );
+
+            assertEquals(
+                    BatchStatus.COMPLETED,
+                    ejecucion.getStatus()
+            );
+
+            StepExecution step = ejecucion
+                    .getStepExecutions()
+                    .iterator()
+                    .next();
+
+            assertEquals(2, step.getReadCount());
+            assertEquals(1, step.getReadSkipCount());
+            assertEquals(1, step.getProcessSkipCount());
+            assertEquals(0, step.getWriteSkipCount());
+            assertEquals(1, step.getWriteCount());
+            assertEquals(2, step.getSkipCount());
+
+            assertEquals(1L, transferenciaRepository.count());
+
+            assertTrue(
+                    transferenciaRepository.existsByClaveIdempotencia(
+                            "BATCH-VALIDO"
+                    )
+            );
+
+            assertFalse(
+                    transferenciaRepository.existsByClaveIdempotencia(
+                            "BATCH-ERROR-LECTURA"
+                    )
+            );
+
+            assertFalse(
+                    transferenciaRepository.existsByClaveIdempotencia(
+                            "BATCH-ERROR-VALIDACION"
+                    )
+            );
+
+            assertEquals(
+                    new BigDecimal("900.00"),
+                    cuentaRepository.findById(1L).get().getSaldo()
+            );
+
+            assertEquals(
+                    new BigDecimal("600.00"),
+                    cuentaRepository.findById(2L).get().getSaldo()
+            );
+
+        } finally {
+
+            transferenciaCsvReader.setResource(
+                    new ClassPathResource("batch/transferencias.csv")
+            );
+        }
     }
 }

@@ -1,0 +1,602 @@
+{
+  "auth": {
+    "basic": [
+      {
+        "key": "username",
+        "type": "string",
+        "value": "{{userUsername}}"
+      },
+      {
+        "key": "password",
+        "type": "string",
+        "value": "{{userPassword}}"
+      }
+    ],
+    "type": "basic"
+  },
+  "info": {
+    "_exporter_id": "9424007",
+    "_postman_id": "60a2c29b-7b58-444d-80d9-4d367f26b405",
+    "name": "Transferencias Bancarias API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "1. Listar cuentas",
+          "request": {
+            "auth": {
+              "basic": [
+                {
+                  "key": "username",
+                  "type": "string",
+                  "value": "{{userUsername}}"
+                },
+                {
+                  "key": "password",
+                  "type": "string",
+                  "value": "{{userPassword}}"
+                }
+              ],
+              "type": "basic"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas"
+              ],
+              "raw": "{{baseUrl}}/cuentas"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Consultar cuenta por ID",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas",
+                "1"
+              ],
+              "raw": "{{baseUrl}}/cuentas/1"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Crear cuenta",
+          "request": {
+            "auth": {
+              "basic": [
+                {
+                  "key": "username",
+                  "type": "string",
+                  "value": "{{adminUsername}}"
+                },
+                {
+                  "key": "password",
+                  "type": "string",
+                  "value": "{{adminPassword}}"
+                }
+              ],
+              "type": "basic"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"numeroCuenta\": \"1000000092\",\r\n  \"titular\": \"Prueba Postman\",\r\n  \"saldo\": 0.00\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas"
+              ],
+              "raw": "{{baseUrl}}/cuentas"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "01. Cuentas"
+    },
+    {
+      "item": [
+        {
+          "name": "4. Listar transferencias",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Consultar transferencia por ID",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias",
+                "11"
+              ],
+              "raw": "{{baseUrl}}/transferencias/11"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Realizar transferencia",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 2,\r\n  \"importe\": 100.00,\r\n  \"claveIdempotencia\": \"POSTMAN-001\",\r\n  \"descripcion\": \"Transferencia desde Postman\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Repetir transferencia",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 2,\r\n  \"importe\": 100.00,\r\n  \"claveIdempotencia\": \"POSTMAN-001\",\r\n  \"descripcion\": \"Transferencia desde Postman\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "02. Transferencias"
+    },
+    {
+      "item": [
+        {
+          "name": "8. Importe negativo",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 2,\r\n  \"importe\": -100.00,\r\n  \"claveIdempotencia\": \"POSTMAN-002\",\r\n  \"descripcion\": \"Importe negativo\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. Saldo insuficiente",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 2,\r\n  \"importe\": 999999.00,\r\n  \"claveIdempotencia\": \"POSTMAN-003\",\r\n  \"descripcion\": \"Saldo insuficiente\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10. Misma cuenta",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 1,\r\n  \"importe\": 100.00,\r\n  \"claveIdempotencia\": \"POSTMAN-004\",\r\n  \"descripcion\": \"Misma cuenta\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Cuenta inexistente",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 99999,\r\n  \"importe\": 100.00,\r\n  \"claveIdempotencia\": \"POSTMAN-005\",\r\n  \"descripcion\": \"Cuenta inexistente\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12. Clave duplicada con otros datos",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 2,\r\n  \"importe\": 200.00,\r\n  \"claveIdempotencia\": \"POSTMAN-001\",\r\n  \"descripcion\": \"Transferencia desde Postman\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13. Clave demasiado larga",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 2,\r\n  \"importe\": 100,\r\n  \"claveIdempotencia\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\r\n  \"descripcion\": \"Clave demasiado larga\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14. Descripción demasiado larga",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"cuentaOrigenId\": 1,\r\n  \"cuentaDestinoId\": 2,\r\n  \"importe\": 100,\r\n  \"claveIdempotencia\": \"POSTMAN-007\",\r\n  \"descripcion\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ],
+              "raw": "{{baseUrl}}/transferencias"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "03. Validaciones"
+    },
+    {
+      "item": [
+        {
+          "name": "15. Sin autenticación",
+          "request": {
+            "auth": {
+              "type": "basic"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas"
+              ],
+              "raw": "{{baseUrl}}/cuentas"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16. Credenciales incorrectas",
+          "request": {
+            "auth": {
+              "basic": [
+                {
+                  "key": "username",
+                  "type": "string",
+                  "value": "{{userUsername}}"
+                },
+                {
+                  "key": "password",
+                  "type": "string",
+                  "value": "{{auth_password_08qb}}"
+                }
+              ],
+              "type": "basic"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas"
+              ],
+              "raw": "{{baseUrl}}/cuentas"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17. Usuario sin permisos",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\r\n  \"numeroCuenta\": \"1000000093\",\r\n  \"titular\": \"Usuario sin permisos\",\r\n  \"saldo\": 0.00\r\n}"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas"
+              ],
+              "raw": "{{baseUrl}}/cuentas"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "04. Seguridad"
+    },
+    {
+      "item": [
+        {
+          "name": "18. Ejecutar lote",
+          "request": {
+            "auth": {
+              "basic": [
+                {
+                  "key": "username",
+                  "type": "string",
+                  "value": "{{adminUsername}}"
+                },
+                {
+                  "key": "password",
+                  "type": "string",
+                  "value": "{{adminPassword}}"
+                }
+              ],
+              "type": "basic"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": ""
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batch",
+                "transferencias",
+                "ejecutar"
+              ],
+              "query": [
+                {
+                  "key": "lote",
+                  "value": "LOTE-POSTMAN-001"
+                }
+              ],
+              "raw": "{{baseUrl}}/batch/transferencias/ejecutar?lote=LOTE-POSTMAN-001"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "19. Repetir lote",
+          "request": {
+            "auth": {
+              "basic": [
+                {
+                  "key": "username",
+                  "type": "string",
+                  "value": "{{adminUsername}}"
+                },
+                {
+                  "key": "password",
+                  "type": "string",
+                  "value": "{{adminPassword}}"
+                }
+              ],
+              "type": "basic"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batch",
+                "transferencias",
+                "ejecutar"
+              ],
+              "query": [
+                {
+                  "key": "lote",
+                  "value": "LOTE-POSTMAN-001"
+                }
+              ],
+              "raw": "{{baseUrl}}/batch/transferencias/ejecutar?lote=LOTE-POSTMAN-001"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20. Ejecutar lote sin permisos",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batch",
+                "transferencias",
+                "ejecutar"
+              ],
+              "query": [
+                {
+                  "key": "lote",
+                  "value": "LOTE-POSTMAN-002"
+                }
+              ],
+              "raw": "{{baseUrl}}/batch/transferencias/ejecutar?lote=LOTE-POSTMAN-002"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "05. Spring Batch"
+    }
+  ]
+}

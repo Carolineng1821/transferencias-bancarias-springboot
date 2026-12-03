@@ -17,9 +17,10 @@ public class TransferenciaRequest {
     private BigDecimal importe;
 
     @NotBlank(message = "La clave de idempotencia es obligatoria")
-    @Size(max = 255, message = "Máximo 255 caracteres")
+    @Size(max = 100, message = "Máximo 100 caracteres")
     private String claveIdempotencia;
 
+    @Size(max = 255, message = "Máximo 255 caracteres")
     private String descripcion;
 
     public TransferenciaRequest() {
